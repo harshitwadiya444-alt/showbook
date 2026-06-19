@@ -5,7 +5,7 @@ console.log("SMTP_PASS =", process.env.SMTP_PASS ? "Loaded" : "Missing");
 
 const transporter = nodemailer.createTransport({
   host: "smtp-relay.brevo.com",
-  port: 587,
+  port: 465,
   secure: false,
   auth: {
     user: process.env.SMTP_USER,
