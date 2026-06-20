@@ -178,13 +178,18 @@ export const verifyRazorpayPayment = async (req, res) => {
     booking.paymentLink = "";
     await booking.save();
 
+    console.log("🔥 PAYMENT VERIFIED");
+
+
     try {
+    console.log("📤 Sending Inngest Event");  
     await inngest.send({
     name: "app/show.booked",
     data: {
       bookingId: booking._id.toString(),
-    },
-  });
+        },
+     });
+   console.log("✅ Inngest Event Sent");
     } catch (inngestError) {
   console.log("Inngest skipped:", inngestError.message);
 }
