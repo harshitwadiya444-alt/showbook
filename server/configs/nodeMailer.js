@@ -1,43 +1,42 @@
-import nodemailer from "nodemailer";
-
-console.log("SMTP_USER =", process.env.SMTP_USER);
-console.log("SMTP_PASS =", process.env.SMTP_PASS ? "Loaded" : "Missing");
-
-const transporter = nodemailer.createTransport({
-  host: "smtp-relay.brevo.com",
-  port: 465,
-  secure: false,
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-});
-
-// SMTP connection test
-transporter.verify((error, success) => {
-  if (error) {
-    console.log("❌ SMTP ERROR:", error);
-  } else {
-    console.log("✅ SMTP READY");
-  }
-});
+import axios from "axios";
 
 const sendEmail = async ({ to, subject, body }) => {
   try {
     console.log("📧 Sending email to:", to);
 
-    const response = await transporter.sendMail({
-      from: process.env.SENDER_EMAIL,
-      to,
-      subject,
-      html: body,
-    });
+    const response = await axios.post(
+      "https://api.brevo.com/v3/smtp/email",
+      {
+        sender: {
+          name: "ShowTime",
+          email: process.env.SENDER_EMAIL,
+        },
+        to: [
+          {
+            email: to,
+          },
+        ],
+        subject,
+        htmlContent: body,
+      },
+      {
+        headers: {
+          accept: "application/json",
+          "content-type": "application/json",
+          "api-key": process.env.BREVO_API_KEY,
+        },
+      }
+    );
 
-    console.log("✅ Email sent:", response.messageId);
+    console.log("✅ Email sent:", response.data);
 
-    return response;
+    return response.data;
   } catch (error) {
-    console.log("❌ EMAIL ERROR:", error);
+    console.log(
+      "❌ EMAIL ERROR:",
+      error.response?.data || error.message
+    );
+
     throw error;
   }
 };
